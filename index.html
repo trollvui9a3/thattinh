@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#171717">
+<title>AfterNote — nơi cất giữ những điều chưa nói</title>
+<style>
+:root{--bg:#111214;--panel:#1a1c20;--panel2:#22252a;--text:#ecebea;--muted:#96999f;--line:#30343a;--accent:#c6a98b;--danger:#e18c8c;--shadow:0 18px 60px #0005}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+body.light{--bg:#f2eee8;--panel:#fffdf9;--panel2:#f4f0e9;--text:#292723;--muted:#827d75;--line:#e7e0d6;--accent:#92765a;--danger:#b95f5f;--shadow:0 18px 60px #65553a16}
+button,input,textarea{font:inherit}button{cursor:pointer}
+.app{max-width:1180px;margin:auto;padding:28px 22px 50px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px}
+.brand{display:flex;align-items:center;gap:12px}.mark{width:42px;height:42px;border-radius:14px;background:var(--accent);color:#171717;display:grid;place-items:center;font-size:21px;font-weight:800}
+h1{font-size:19px;letter-spacing:.02em;margin:0}.tagline{font-size:12px;color:var(--muted);margin-top:2px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:11px;padding:9px 12px;font-size:13px}.btn:hover{border-color:var(--accent)}.btn.primary{background:var(--accent);color:#171717;border-color:var(--accent);font-weight:650}
+.layout{display:grid;grid-template-columns:310px minmax(0,1fr);gap:18px;align-items:start}
+.sidebar,.editor{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.sidebar{padding:16px;min-height:620px}.side-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}.side-top h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0}
+.search{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--text);outline:none;margin-bottom:12px}.search:focus,textarea:focus,input:focus{border-color:var(--accent)}
+.note-list{display:flex;flex-direction:column;gap:7px;max-height:510px;overflow:auto}
+.note-item{border:1px solid transparent;border-radius:12px;padding:11px 12px;text-align:left;background:transparent;color:var(--text);width:100%;display:block}
+.note-item:hover{background:var(--panel2)}.note-item.active{background:var(--panel2);border-color:var(--line)}
+.note-title{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}.note-preview{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}.note-date{font-size:11px;color:var(--muted);margin-top:7px}
+.empty-list{color:var(--muted);font-size:13px;text-align:center;padding:35px 12px}
+.editor{min-height:620px;padding:26px 30px;display:flex;flex-direction:column}
+.editor-head{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--muted);font-size:12px;margin-bottom:18px}.save-state{display:flex;align-items:center;gap:7px}.dot{width:7px;height:7px;border-radius:50%;background:#77b58c}
+#title{width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--text);font-size:27px;font-weight:700;outline:none;padding:5px 0 15px;margin-bottom:18px}
+#body{width:100%;flex:1;min-height:390px;resize:vertical;border:0;background:transparent;color:var(--text);font-size:16px;line-height:1.85;outline:none;padding:0}
+#body::placeholder{color:var(--muted);opacity:.7}
+.editor-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:15px;margin-top:16px;color:var(--muted);font-size:12px}
+.danger{color:var(--danger)}.foot-actions{display:flex;gap:8px;align-items:center}
+.welcome{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:550px;color:var(--muted);padding:25px}
+.welcome .symbol{font-size:42px;margin-bottom:14px;color:var(--accent)}.welcome h2{color:var(--text);font-size:22px;margin:0 0 7px}.welcome p{max-width:350px;margin:0 0 20px}
+.notice{margin-top:16px;color:var(--muted);font-size:11px;text-align:center}
+@media(max-width:760px){.app{padding:18px 13px 30px}header{align-items:flex-start}.layout{grid-template-columns:1fr}.sidebar{min-height:0}.note-list{max-height:210px}.editor{min-height:570px;padding:21px 18px}#body{min-height:330px}#title{font-size:23px}.tagline{max-width:180px}.actions .btn{padding:8px 9px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="brand"><div class="mark">✳</div><div><h1>AfterNote</h1><div class="tagline">nơi cất giữ những điều chưa nói</div></div></div>
+  <div class="actions">
+    <button class="btn" id="themeBtn" title="Đổi giao diện">☼ Giao diện</button>
+    <button class="btn" id="exportBtn">↓ Sao lưu</button>
+    <button class="btn primary" id="newBtn">＋ Ghi chú mới</button>
+  </div>
+</header>
+<main class="layout">
+  <aside class="sidebar">
+    <div class="side-top"><h2>Những dòng đã viết</h2><span id="count" class="tagline">0 ghi chú</span></div>
+    <input id="search" class="search" type="search" placeholder="Tìm trong ghi chú..." autocomplete="off">
+    <div id="noteList" class="note-list"></div>
+    <div class="notice">Ghi chú được lưu trên trình duyệt này.</div>
+  </aside>
+  <section class="editor" id="editor">
+    <div class="welcome" id="welcome">
+      <div class="symbol">✧</div><h2>Mọi điều đều có chỗ để đặt xuống.</h2>
+      <p>Viết ra một ngày tệ, một chuyện vui, một điều chưa thể nói thành lời — tất cả đều được đón nhận.</p>
+      <button class="btn primary" id="welcomeNew">＋ Bắt đầu viết</button>
+    </div>
+    <div id="writing" hidden style="display:flex;flex-direction:column;flex:1">
+      <div class="editor-head"><span id="created"></span><span class="save-state"><i class="dot"></i><span id="saveText">Đã lưu tự động</span></span></div>
+      <input id="title" maxlength="100" placeholder="Một tiêu đề cho hôm nay...">
+      <textarea id="body" placeholder="Cứ viết thôi. Không cần trau chuốt, không cần đúng sai..."></textarea>
+      <div class="editor-foot">
+        <span id="wordCount">0 từ</span>
+        <div class="foot-actions"><button class="btn danger" id="deleteBtn">Xóa ghi chú</button></div>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="notice">AfterNote · Một góc nhỏ riêng tư dành cho những suy nghĩ của cậu.</div>
+</div>
+<script>
+(() => {
+ const KEY='afternote_notes_v1', THEME='afternote_theme_v1';
+ const $=id=>document.getElementById(id);
+ let notes=[], activeId=null, saveTimer=null;
+ try{notes=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(notes))notes=[];}catch{notes=[];}
+ const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const dateFmt=iso=>new Date(iso).toLocaleString('vi-VN',{dateStyle:'medium',timeStyle:'short'});
+ const words=s=>(s.trim().match(/\S+/g)||[]).length;
+ function persist(){localStorage.setItem(KEY,JSON.stringify(notes));}
+ function sorted(){return [...notes].sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt));}
+ function renderList(){
+   const q=$('search').value.trim().toLowerCase();
+   const shown=sorted().filter(n=>(n.title+' '+n.body).toLowerCase().includes(q));
+   $('count').textContent=notes.length+' ghi chú';
+   $('noteList').innerHTML=shown.length?shown.map(n=>`<button class="note-item ${n.id===activeId?'active':''}" data-id="${esc(n.id)}"><div class="note-title">${esc(n.title||'Ghi chú không tên')}</div><div class="note-preview">${esc(n.body||'Chưa có nội dung')}</div><div class="note-date">${dateFmt(n.updatedAt)}</div></button>`).join(''):'<div class="empty-list">Chưa tìm thấy ghi chú nào.</div>';
+   document.querySelectorAll('.note-item').forEach(b=>b.addEventListener('click',()=>openNote(b.dataset.id)));
+ }
+ function showEditor(on){$('welcome').hidden=on;$('writing').hidden=!on;}
+ function openNote(id){
+   const n=notes.find(x=>x.id===id);if(!n)return;
+   activeId=id;showEditor(true);$('title').value=n.title;$('body').value=n.body;
+   $('created').textContent='Tạo lúc '+dateFmt(n.createdAt);
+   $('wordCount').textContent=words(n.body)+' từ';$('saveText').textContent='Đã lưu tự động';renderList();
+ }
+ function newNote(){
+   const now=new Date().toISOString(), id=(crypto.randomUUID?crypto.randomUUID():String(Date.now()));
+   const n={id,title:'',body:'',createdAt:now,updatedAt:now};
+   notes.unshift(n);persist();activeId=id;openNote(id);$('title').focus();renderList();
+ }
+ function scheduleSave(){
+   $('saveText').textContent='Đang lưu...';
+   $('wordCount').textContent=words($('body').value)+' từ';
+   clearTimeout(saveTimer);
+   saveTimer=setTimeout(()=>{
+     const n=notes.find(x=>x.id===activeId);if(!n)return;
+     n.title=$('title').value;n.body=$('body').value;n.updatedAt=new Date().toISOString();
+     persist();$('saveText').textContent='Đã lưu tự động';renderList();
+   },350);
+ }
+ function deleteNote(){
+   const n=notes.find(x=>x.id===activeId);if(!n)return;
+   if(!confirm('Xóa ghi chú này nhé? Thao tác này không thể hoàn tác.'))return;
+   notes=notes.filter(x=>x.id!==activeId);activeId=null;persist();showEditor(false);renderList();
+ }
+ function exportNotes(){
+   const blob=new Blob([JSON.stringify({app:'AfterNote',version:1,exportedAt:new Date().toISOString(),notes},null,2)],{type:'application/json'});
+   const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='afternote-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url);
+ }
+ $('newBtn').addEventListener('click',newNote);$('welcomeNew').addEventListener('click',newNote);
+ $('title').addEventListener('input',scheduleSave);$('body').addEventListener('input',scheduleSave);
+ $('deleteBtn').addEventListener('click',deleteNote);$('search').addEventListener('input',renderList);
+ $('exportBtn').addEventListener('click',exportNotes);
+ $('themeBtn').addEventListener('click',()=>{document.body.classList.toggle('light');localStorage.setItem(THEME,document.body.classList.contains('light')?'light':'dark');});
+ if(localStorage.getItem(THEME)==='light')document.body.classList.add('light');
+ renderList();if(notes.length)openNote(sorted()[0].id);else showEditor(false);
+ // Ensure the most recent edits are committed when the page is closed.
+ window.addEventListener('beforeunload',()=>{if(saveTimer){clearTimeout(saveTimer);const n=notes.find(x=>x.id===activeId);if(n){n.title=$('title').value;n.body=$('body').value;n.updatedAt=new Date().toISOString();persist();}}});
+})();
+</script>
+</body>
+</html>
